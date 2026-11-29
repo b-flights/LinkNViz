@@ -61,10 +61,10 @@ typedef struct {
 } viz_graphic;
 
 viz_container viz_objs[2048];
-int viz_obj_count = 0;
+int viz_obj_count;
 
 viz_graphic viz_graphics[2048];
-int viz_graphic_count = 0;
+int viz_graphic_count;
 
 viz_color window_color;
 
@@ -614,6 +614,10 @@ int viz_init(
     window_width = w;
     window_height = h;
     window_color = color;
+
+    viz_obj_count = 0;
+    viz_graphic_count = 0;
+
     label_font_path = font_path;
     main_fn = func;
     running = true;
