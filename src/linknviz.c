@@ -60,10 +60,10 @@ typedef struct {
     viz_point max;
 } viz_graphic;
 
-viz_container viz_objs[2048];
+viz_container viz_objs[MAX_OBJECTS];
 int viz_obj_count;
 
-viz_graphic viz_graphics[2048];
+viz_graphic viz_graphics[MAX_GRAPHICS];
 int viz_graphic_count;
 
 viz_color window_color;
@@ -154,7 +154,10 @@ int add_poly(viz_point* points, int points_count, int id, viz_color color) {
         graphic->min = points[0];
         graphic->max = points[0];
     } else {
-        graphic->verts = (SDL_Vertex*)realloc(graphic->verts, sizeof(SDL_Vertex) * ((points_count - 2) * 3 + graphic->num_tris * 3));
+        graphic->verts = (SDL_Vertex*)realloc(
+            graphic->verts,
+            sizeof(SDL_Vertex) * ((points_count - 2) * 3 + graphic->num_tris * 3)
+        );
     }
     SDL_Vertex *verts = &(graphic->verts[graphic->num_tris * 3]);
 
@@ -383,7 +386,14 @@ viz_instance* get_viz_instance(int id) {
 
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 {
-    if (!SDL_CreateWindowAndRenderer("Link N' Viz", window_width, window_height, 0, &window, &renderer)) {
+    if (!SDL_CreateWindowAndRenderer(
+        "Link N' Viz",
+        window_width,
+        window_height,
+        0,
+        &window,
+        &renderer
+    )) {
         SDL_Log("%s\n", SDL_GetError());
         return SDL_APP_FAILURE;
     }
@@ -473,12 +483,18 @@ SDL_AppResult SDL_AppIterate(void *appstate)
                         - graphic.min.y;
 
                         if (pictogram.orientation == VERTICAL) {
-                            mod_verts[k].position.x += (w + pictogram.margin) * (j % pictogram.length);
-                            mod_verts[k].position.y -= (h + pictogram.margin) * (floor((float)j / pictogram.length) + 1);
+                            mod_verts[k].position.x += (w + pictogram.margin)
+                            * (j % pictogram.length);
+
+                            mod_verts[k].position.y -= (h + pictogram.margin)
+                            * (floor((float)j / pictogram.length) + 1);
 
                         } else {
-                            mod_verts[k].position.x += (w + pictogram.margin) * (floor((float)j / pictogram.length));
-                            mod_verts[k].position.y -= (h + pictogram.margin) * (j % pictogram.length + 1);
+                            mod_verts[k].position.x += (w + pictogram.margin)
+                            * (floor((float)j / pictogram.length));
+
+                            mod_verts[k].position.y -= (h + pictogram.margin)
+                            * (j % pictogram.length + 1);
 
                         }
                     }
@@ -499,12 +515,16 @@ SDL_AppResult SDL_AppIterate(void *appstate)
                     tri[0].position.y = sector.origin.y;
                     tri[0].color = get_sdl_fcolor(sector.color);
 
-                    tri[1].position.x = sector.origin.x + cos((j + sector.angle) * (2 * M_PI / 360)) * sector.radius;
-                    tri[1].position.y = sector.origin.y + sin((j + sector.angle) * (2 * M_PI / 360)) * sector.radius;
+                    tri[1].position.x = sector.origin.x
+                    + cos((j + sector.angle) * (2 * M_PI / 360)) * sector.radius;
+                    tri[1].position.y = sector.origin.y
+                    + sin((j + sector.angle) * (2 * M_PI / 360)) * sector.radius;
                     tri[1].color = get_sdl_fcolor(sector.color);
 
-                    tri[2].position.x = sector.origin.x + cos((j + sector.angle + 1) * (2 * M_PI / 360)) * sector.radius;
-                    tri[2].position.y = sector.origin.y + sin((j + sector.angle + 1) * (2 * M_PI / 360)) * sector.radius;
+                    tri[2].position.x = sector.origin.x
+                    + cos((j + sector.angle + 1) * (2 * M_PI / 360)) * sector.radius;
+                    tri[2].position.y = sector.origin.y
+                    + sin((j + sector.angle + 1) * (2 * M_PI / 360)) * sector.radius;
                     tri[2].color = get_sdl_fcolor(sector.color);
 
                     SDL_RenderGeometry(renderer, NULL, tri, 3, NULL, 0);
@@ -578,8 +598,10 @@ SDL_AppResult SDL_AppIterate(void *appstate)
                     mod_verts[j].position.x = graphic.verts[j].position.x + inst.origin.x;
                     mod_verts[j].position.y = graphic.verts[j].position.y + inst.origin.y;
                     if (inst.centered) {
-                        mod_verts[j].position.x -= (graphic.max.x - graphic.min.x) / 2 + graphic.min.x;
-                        mod_verts[j].position.y -= (graphic.max.y - graphic.min.y) / 2 + graphic.min.y;
+                        mod_verts[j].position.x -= (graphic.max.x - graphic.min.x) / 2
+                        + graphic.min.x;
+                        mod_verts[j].position.y -= (graphic.max.y - graphic.min.y) / 2
+                        + graphic.min.y;
                     }
                 }
                 SDL_RenderGeometry(renderer, NULL, mod_verts, graphic.num_tris * 3, NULL, 0);
